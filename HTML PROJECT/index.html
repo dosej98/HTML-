@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PlantPal 2D Colorful Edition</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="theme-day">
+  <audio id="setup-music" preload="auto" loop></audio>
+  <audio id="bg-music" preload="auto" loop></audio>
+
+  <div class="sky-bg">
+    <div class="sun-moon" id="sky-orb">☀️</div>
+    <div class="cloud cloud-a"></div>
+    <div class="cloud cloud-b"></div>
+    <div class="hill hill-back"></div>
+    <div class="hill hill-front"></div>
+  </div>
+
+  <div class="toast-stack" id="toast-stack"></div>
+
+  <div id="missions-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>Missions</h2>
+        <button class="icon-btn" onclick="closeModal('missions-modal')">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div id="missions-modal-content"></div>
+    </div>
+  </div>
+
+  <div id="activity-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>Activity Log</h2>
+        <button class="icon-btn" onclick="closeModal('activity-modal')">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div id="activity-modal-content"></div>
+    </div>
+  </div>
+
+  <div id="greenhouse-modal" class="modal-backdrop hidden">
+    <div class="modal-card greenhouse-modal-card">
+      <div class="modal-header">
+        <h2>Greenhouse</h2>
+        <button class="icon-btn" onclick="closeGreenhouse()">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="greenhouse-info">
+        Select 2 bloom-stage plants to cross-breed for <strong>100 coins</strong>.
+      </div>
+
+      <div id="greenhouse-grid" class="greenhouse-grid"></div>
+
+      <div class="modal-actions">
+        <button class="primary-btn" onclick="attemptCrossBreed()">Cross-Breed</button>
+        <button class="secondary-btn" onclick="closeGreenhouse()">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="app-shell">
+    <section id="setup-screen" class="panel setup-screen">
+      <div class="setup-left">
+        <div class="logo-box">🌱</div>
+        <h1>PlantPal</h1>
+        <p class="subtitle">
+          A colorful 2D virtual plant care game. Adopt a plant, keep it healthy,
+          complete missions, unlock hybrids, and enjoy relaxing lofi music.
+        </p>
+
+        <div class="feature-chips">
+          <span>🎵 Lofi Music</span>
+          <span>🎤 Sing to Wake</span>
+          <span>🌗 Day / Night</span>
+          <span>🧬 Hybrids</span>
+        </div>
+
+        <div class="preview-card">
+          <div class="preview-scene">
+            <div class="preview-sun">☀️</div>
+            <div class="preview-plant">🌻</div>
+            <div class="preview-pot">🪴</div>
+            <div class="preview-ground"></div>
+          </div>
+          <div>
+            <h3>How it works</h3>
+            <p>Water, give sunlight, sing, buy upgrades, fight pests, and grow your plant into full bloom.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="setup-right">
+        <h2>Adopt a Plant</h2>
+        <input
+          id="plant-name"
+          class="text-input"
+          type="text"
+          maxlength="18"
+          placeholder="Give your plant a name..."
+          autocomplete="off"
+        >
+
+        <div class="plant-grid" id="plant-grid"></div>
+
+        <div class="setup-actions">
+          <button class="primary-btn" onclick="startGame()">Start PlantPal</button>
+          <button class="secondary-btn" id="continue-btn" onclick="continueSavedGame()">Continue Saved Game</button>
+        </div>
+
+        <p class="small-note">
+          Tip: Complete missions to earn coins faster, and buy upgrades early so your plant can grow to Bloom stage and unlock rare greenhouse hybrids.
+        </p>
+      </div>
+    </section>
+
+    <section id="game-screen" class="hidden">
+      <header class="panel topbar">
+        <div class="brand-row">
+          <div class="mini-logo">🌿</div>
+          <div>
+            <h2>PlantPal Garden</h2>
+            <p class="subtle">Care for your plant and unlock rare hybrids.</p>
+          </div>
+        </div>
+
+        <div class="status-pills">
+          <div class="pill">
+            <span>Coins</span>
+            <strong id="coin-count">0</strong>
+          </div>
+          <div class="pill">
+            <span>Rank</span>
+            <strong id="rank-val">Novice</strong>
+          </div>
+          <div class="pill">
+            <span>Weather</span>
+            <strong id="weather-text">Clear</strong>
+          </div>
+        </div>
+
+        <div class="top-actions">
+          <button class="secondary-btn" onclick="openMissions()">Missions</button>
+          <button class="secondary-btn" onclick="openActivityLog()">Activity</button>
+          <button class="secondary-btn" onclick="openGreenhouse()">Greenhouse</button>
+
+          <div class="music-box">
+            <button class="icon-btn" onclick="toggleMusic()" id="music-btn" title="Toggle Music">
+              <i class="fa-solid fa-volume-xmark"></i>
+            </button>
+            <input
+              id="volume-slider"
+              class="volume-slider"
+              type="range"
+              min="0"
+              max="1"
+              step="0.05"
+              value="0.35"
+              oninput="changeVolume(this.value)"
+            >
+          </div>
+
+          <button class="icon-btn" onclick="toggleDarkMode()" id="theme-toggle-btn" title="Toggle Dark Mode">
+            <i class="fa-solid fa-moon"></i>
+          </button>
+
+          <button class="icon-btn" onclick="saveGame(true)" title="Save">
+            <i class="fa-solid fa-floppy-disk"></i>
+          </button>
+
+          <button class="icon-btn" onclick="goBack()" title="Back">
+            <i class="fa-solid fa-arrow-left"></i>
+          </button>
+
+          <button class="icon-btn danger-btn" onclick="resetGame()" title="Reset">
+            <i class="fa-solid fa-power-off"></i>
+          </button>
+        </div>
+      </header>
+
+      <main class="main-grid">
+        <section class="panel arena-panel">
+          <div class="scene-header">
+            <div>
+              <h3 id="display-name">My Plant</h3>
+              <p id="plant-type-line" class="subtle">Plant Type</p>
+            </div>
+            <div class="stage-badge" id="stage-label">Seed Stage</div>
+          </div>
+
+          <div class="garden-scene" id="arena">
+            <div class="scene-badge" id="scene-sky-label">Sunny Garden</div>
+            <div class="scene-orb" id="scene-orb">☀️</div>
+            <div class="scene-cloud small-cloud-a"></div>
+            <div class="scene-cloud small-cloud-b"></div>
+            <div class="sprinkler-spray" id="sprinkler-spray"></div>
+            <div class="bug-burst" id="bug-burst"></div>
+            <div class="plant-shadow"></div>
+            <div class="emoji-display" id="plant-emoji">🌱</div>
+            <div class="pot-display hidden" id="pot-emoji">🏺</div>
+            <div class="scene-ground"></div>
+
+            <button id="btn-greenhouse" class="primary-btn greenhouse-move-btn hidden" onclick="moveToGreenhouse()">
+              Move to Greenhouse
+            </button>
+          </div>
+
+          <div class="info-box">
+            <i class="fa-solid fa-circle-info"></i>
+            <span id="plant-fact-display">Plant information will appear here.</span>
+          </div>
+        </section>
+
+        <section class="panel dashboard-panel">
+          <div class="section-block">
+            <div class="section-title">Vitals</div>
+            <div class="health-box">
+              <div class="health-bar-container">
+                <div class="health-fill" id="health-fill"></div>
+              </div>
+              <div class="health-meta">
+                <span id="health-text">100%</span>
+                <span>Growth: <strong id="growth-text">0</strong></span>
+              </div>
+            </div>
+
+            <div class="mini-grid">
+              <div class="mini-card">
+                <span>Stage Bonus</span>
+                <strong id="stage-multiplier">x1</strong>
+              </div>
+              <div class="mini-card">
+                <span>Income / sec</span>
+                <strong id="income-text">1</strong>
+              </div>
+              <div class="mini-card">
+                <span>Clicks Needed</span>
+                <strong id="clicks-needed-text">3</strong>
+              </div>
+              <div class="mini-card">
+                <span>Plant Mood</span>
+                <strong id="mood-text">Happy</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-block">
+            <div class="section-title">Care Actions</div>
+            <div class="action-grid">
+              <button class="action-btn water-btn" onclick="care('water')">
+                <i class="fa-solid fa-droplet"></i>
+                <span>Water</span>
+                <small id="water-cost-label">Costs 1 coin • 3 clicks = 1 HP</small>
+              </button>
+
+              <button class="action-btn sun-btn" onclick="care('sun')" id="sun-btn">
+                <i class="fa-solid fa-sun"></i>
+                <span id="sun-action-label">Sunlight</span>
+                <small id="sun-cost-label">Costs 1 coin • 3 clicks = 1 HP</small>
+              </button>
+
+              <button class="action-btn sing-btn" onclick="toggleSinging()" id="sing-btn">
+                <i class="fa-solid fa-microphone"></i>
+                <span>Sing to Wake</span>
+                <small>Uses microphone input</small>
+              </button>
+
+              <button class="action-btn fert-btn" onclick="care('fertilize')">
+                <i class="fa-solid fa-flask"></i>
+                <span>Fertilizer</span>
+                <small>15 coins • Big growth boost</small>
+              </button>
+            </div>
+          </div>
+
+          <div class="section-block">
+            <div class="section-title">Shop & Upgrades</div>
+            <div class="action-grid">
+              <button class="action-btn shop-btn" onclick="buyItem('sprinkler')">
+                <span class="emoji">🚿</span>
+                <span>Sprinkler</span>
+                <small>50 coins • Auto-heal chance</small>
+              </button>
+
+              <button class="action-btn shop-btn" onclick="buyItem('repellent')">
+                <span class="emoji">🛡️</span>
+                <span>Bug Spray</span>
+                <small>30 coins • Removes pests</small>
+              </button>
+
+              <button class="action-btn shop-btn" onclick="buyItem('pot')">
+                <span class="emoji">🏺</span>
+                <span>Fancy Pot</span>
+                <small>100 coins • Growth bonus</small>
+              </button>
+
+              <button class="action-btn shop-btn" onclick="buyUpgrade('clickEfficiency')">
+                <span class="emoji">⚙️</span>
+                <span>Click Upgrade</span>
+                <small>Upgrade care efficiency</small>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel side-panel">
+          <div class="section-block">
+            <div class="section-title">Mission Preview</div>
+            <div id="missions-preview" class="stack-list"></div>
+          </div>
+
+          <div class="section-block">
+            <div class="section-title">Achievements</div>
+            <div id="badge-list" class="badge-list"></div>
+          </div>
+
+          <div class="section-block">
+            <div class="section-title">Recent Activity</div>
+            <div id="history-log" class="history-log"></div>
+          </div>
+        </section>
+      </main>
+    </section>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

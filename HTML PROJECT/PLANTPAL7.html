@@ -1,0 +1,1253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plant Pal 7 - Smart Eco-Simulation</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* === PROFESSIONAL CSS VARIABLES === */
+        :root {
+            --glass-bg: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+            --text-light: #e2e8f0;
+            --text-white: #ffffff;
+            
+            /* Mint Green Palette */
+            --accent-primary: #3eb489; /* Beautiful Mint Green */
+            --accent-glow: rgba(62, 180, 137, 0.5); /* Mint Glow */
+            --accent-glow-light: rgba(62, 180, 137, 0.2);
+            
+            --health-green: #10b981;
+            --accent-gold: #fbbf24;
+            --danger-red: #ef4444;
+            --fert-purple: #d946ef;
+            --accent-blue: #3b82f6;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+            user-select: none;
+        }
+
+        /* Animated Dark Slate/Greenish Background */
+        body {
+            background: linear-gradient(-45deg, #0f172a, #0d211a, #0c1524, #123023);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            color: var(--text-white);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+            transition: background 1s ease;
+        }
+
+        /* === UNLOCKABLE THEMES & DAY/NIGHT CSS === */
+        body.night-mode { background: linear-gradient(-45deg, #050b14, #0b1120, #090a0f, #100b1f) !important; background-size: 400% 400%; }
+        body.theme-zen { background: linear-gradient(-45deg, #2d4a22, #1a3311, #3e5f2d, #254019); background-size: 400% 400%; }
+        body.theme-cyber { background: linear-gradient(-45deg, #120429, #2b0947, #0f0524, #390b5e); background-size: 400% 400%; }
+        /* NEW TECHY THEME REPLACING COZY */
+        body.theme-tech { background: linear-gradient(-45deg, #020617, #064e3b, #0f172a, #022c22); background-size: 400% 400%; }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Smooth Screen Transitions */
+        .fade-in { animation: fadeIn 0.8s ease-out forwards; }
+        .slide-up { animation: slideUp 0.6s ease-out forwards; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* The Main App Container (Landscape) */
+        .app-container {
+            width: 1100px;
+            max-width: 95vw;
+            height: 750px;
+            max-height: 90vh;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* Glassmorphism Reusable Class */
+        .glass {
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            box-shadow: var(--glass-shadow);
+        }
+
+        /* === SCREEN 1: SETUP (Split Layout) === */
+        #setup-screen {
+            display: flex;
+            flex-direction: row; /* Split screen */
+            height: 100%;
+            padding: 0;
+            overflow: hidden;
+        }
+
+        .setup-left {
+            flex: 1;
+            padding: 50px;
+            background: rgba(0, 0, 0, 0.2);
+            border-right: 1px solid var(--glass-border);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .setup-right {
+            flex: 1.5;
+            padding: 40px 50px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .title-glow {
+            font-size: 56px;
+            font-weight: 700;
+            text-shadow: 0 0 25px var(--accent-glow);
+            margin-bottom: 15px;
+            line-height: 1.1;
+        }
+
+        .subtitle { color: #94a3b8; font-size: 16px; line-height: 1.6; }
+        .right-header { font-size: 24px; margin-bottom: 15px; font-weight: 600; }
+
+        /* Naming Input */
+        .glass-input {
+            width: 100%;
+            padding: 18px 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            border-radius: 15px;
+            color: white;
+            font-size: 16px;
+            margin-bottom: 20px;
+            outline: none;
+            transition: 0.3s;
+        }
+        .glass-input::placeholder { color: rgba(255,255,255,0.4); }
+        .glass-input:focus { border-color: var(--accent-primary); background: rgba(255,255,255,0.1); box-shadow: 0 0 15px var(--accent-glow);}
+
+        /* Plant Grid */
+        .plant-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 12px;
+            margin-bottom: 25px;
+            overflow-y: auto;
+            max-height: 350px;
+            padding-right: 5px;
+        }
+        
+        .plant-card {
+            background: rgba(0, 0, 0, 0.2);
+            border: 2px solid transparent;
+            padding: 15px 5px;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            text-align: center;
+        }
+        .plant-card:hover { transform: translateY(-5px); background: rgba(255,255,255,0.1); }
+        .plant-card.selected { border-color: var(--accent-primary); background: var(--accent-glow-light); box-shadow: 0 0 15px var(--accent-glow); }
+        .plant-card span { font-size: 32px; display: block; margin-bottom: 5px;}
+        .plant-card h4 { font-size: 12px; font-weight: 500; }
+
+        .btn-start {
+            padding: 18px;
+            font-size: 16px;
+            font-weight: 600;
+            border: none;
+            border-radius: 15px;
+            background: var(--accent-primary);
+            color: white;
+            cursor: pointer;
+            transition: 0.3s;
+            box-shadow: 0 5px 15px var(--accent-glow);
+            width: 100%;
+        }
+        .btn-start:hover { transform: translateY(-3px); box-shadow: 0 8px 25px var(--accent-glow); }
+
+        /* === SCREEN 2: GAME SCREEN === */
+        #game-screen { display: flex; flex-direction: column; height: 100%; gap: 20px; }
+        .hidden { display: none !important; }
+
+        /* Top HUD */
+        .hud-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 25px;
+        }
+
+        .hud-module { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 500;}
+        .hud-module i { color: var(--accent-gold); }
+        .weather-widget { background: rgba(0,0,0,0.3); padding: 8px 18px; border-radius: 20px; font-size: 14px; transition: 0.3s; }
+        .coins-widget { background: rgba(0,0,0,0.3); padding: 8px 18px; border-radius: 20px; color: var(--accent-gold); font-weight: 600;}
+        
+        .controls { display: flex; gap: 12px; align-items: center; }
+        .btn-icon { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.2); color: white; border-radius: 50%; width: 42px; height: 42px; cursor: pointer; transition: 0.3s; display: flex; justify-content: center; align-items: center; font-size: 16px;}
+        .btn-icon:hover { background: rgba(255,255,255,0.2); transform: scale(1.1);}
+
+        /* Volume Slider */
+        .volume-container { display: flex; align-items: center; gap: 8px; background: rgba(0,0,0,0.3); padding: 8px 12px; border-radius: 20px; }
+        .volume-container i { color: #94a3b8; font-size: 14px; }
+        .volume-slider { -webkit-appearance: none; width: 80px; background: transparent; outline: none; }
+        .volume-slider::-webkit-slider-thumb { -webkit-appearance: none; height: 12px; width: 12px; border-radius: 50%; background: var(--accent-primary); cursor: pointer; margin-top: -4px; }
+        .volume-slider::-webkit-slider-runnable-track { width: 100%; height: 4px; cursor: pointer; background: rgba(255, 255, 255, 0.2); border-radius: 2px; }
+
+        /* Microphone Animation */
+        .listening-animation { border-color: #3b82f6 !important; color: #3b82f6 !important; animation: pulseBlue 1.5s infinite; }
+        @keyframes pulseBlue { 0% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.4); } 70% { box-shadow: 0 0 0 10px rgba(59, 130, 246, 0); } 100% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0); } }
+
+        /* Main Content Area */
+        .main-content {
+            display: flex;
+            flex: 1;
+            gap: 20px;
+            overflow: hidden;
+        }
+
+        /* Left Side: The Plant Display */
+        .plant-arena {
+            flex: 1.5;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+            background: radial-gradient(circle, rgba(255,255,255,0.05) 0%, rgba(0,0,0,0.2) 100%);
+        }
+
+        .plant-name-display {
+            position: absolute;
+            top: 25px;
+            font-size: 24px;
+            font-weight: 700;
+            color: white;
+            background: rgba(0,0,0,0.4);
+            padding: 8px 30px;
+            border-radius: 30px;
+            border: 1px solid var(--glass-border);
+            z-index: 10;
+        }
+
+        .emoji-display {
+            font-size: 180px;
+            filter: drop-shadow(0 15px 25px rgba(0,0,0,0.5));
+            transition: transform 0.5s, filter 0.5s;
+            animation: float 4s ease-in-out infinite;
+            z-index: 2;
+            position: relative;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px) scale(1); }
+            50% { transform: translateY(-15px) scale(1.02); }
+            100% { transform: translateY(0px) scale(1); }
+        }
+
+        .wilting { filter: grayscale(0.8) sepia(0.5) !important; animation: tremble 0.5s infinite; }
+        @keyframes tremble { 0% {transform: rotate(0deg);} 25% {transform: rotate(2deg);} 75% {transform: rotate(-2deg);} 100% {transform: rotate(0deg);} }
+
+        .stage-badge {
+            margin-top: 25px;
+            background: rgba(0,0,0,0.5);
+            padding: 10px 25px;
+            border-radius: 25px;
+            font-weight: 500;
+            letter-spacing: 1px;
+            font-size: 14px;
+            color: var(--accent-primary);
+            border: 1px solid var(--accent-glow-light);
+        }
+
+        /* Right Side: Dashboard */
+        .dashboard {
+            flex: 1;
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            overflow-y: auto;
+        }
+
+        .dash-section h3 { font-size: 13px; color: #94a3b8; margin-bottom: 12px; text-transform: uppercase; letter-spacing: 1.5px; }
+
+        /* Plant Info Box */
+        .info-box {
+            background: var(--accent-glow-light);
+            border: 1px solid var(--accent-glow);
+            padding: 12px 15px;
+            border-radius: 12px;
+            font-size: 13px;
+            line-height: 1.5;
+            color: var(--text-light);
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        .info-box i { font-size: 20px; color: var(--accent-primary); }
+
+        /* Health Bar */
+        .health-bar-container { width: 100%; height: 24px; background: rgba(0,0,0,0.4); border-radius: 12px; overflow: hidden; border: 1px solid var(--glass-border); position: relative;}
+        .health-fill { height: 100%; background: var(--health-green); width: 100%; transition: width 0.4s ease, background 0.4s; }
+        .health-text { position: absolute; width: 100%; text-align: center; top: 0; left: 0; font-size: 13px; line-height: 24px; font-weight: bold; text-shadow: 1px 1px 3px rgba(0,0,0,0.8);}
+
+        /* Action Buttons */
+        .action-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .btn-action {
+            padding: 12px; border: none; border-radius: 15px; font-size: 13px; font-weight: 600; color: white;
+            cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; transition: 0.2s;
+            background: rgba(255,255,255,0.05); border: 1px solid var(--glass-border);
+        }
+        .btn-action:hover { background: rgba(255,255,255,0.15); transform: translateY(-2px); box-shadow: 0 5px 15px rgba(0,0,0,0.2);}
+        .btn-action:active { transform: translateY(0); }
+        .btn-action i { font-size: 20px; }
+        
+        .cost-text { font-size: 11px; opacity: 0.6; color: white; font-weight: 400;}
+
+        /* Inventory & Logs */
+        .inventory-list { display: flex; gap: 8px; flex-wrap: wrap; }
+        .inv-item { background: var(--accent-glow-light); border: 1px solid var(--accent-glow); padding: 6px 15px; border-radius: 20px; font-size: 12px; font-weight: 500;}
+
+        .system-log {
+            height: 120px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 15px;
+            padding: 15px;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 12px;
+            overflow-y: auto;
+            color: #94a3b8;
+            display: flex;
+            flex-direction: column-reverse; /* Newest at bottom */
+        }
+        .log-entry { margin-bottom: 6px; }
+        .log-time { color: var(--accent-primary); margin-right: 5px; }
+
+        /* Particle Effects */
+        .particle { position: absolute; pointer-events: none; z-index: 10; animation: fall 1s linear forwards; }
+        @keyframes fall { to { transform: translateY(200px); opacity: 0; } }
+        
+        .sparkle { position: absolute; pointer-events: none; font-size: 24px; animation: floatUp 1s ease-out forwards; z-index: 50;}
+        @keyframes floatUp { 0% {transform: scale(0) translateY(0); opacity:1;} 100% {transform: scale(1.5) translateY(-50px); opacity:0;} }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.4); }
+
+        /* === GREENHOUSE UI === */
+        #greenhouse-modal {
+            position: absolute; inset: 0; z-index: 100; padding: 40px; background: rgba(15, 23, 42, 0.95);
+            display: flex; flex-direction: column; border-radius: 20px;
+        }
+        #greenhouse-grid { display: flex; gap: 15px; flex-wrap: wrap; justify-content: center; overflow-y: auto; flex: 1; }
+        .greenhouse-card { background: rgba(255,255,255,0.05); border: 1px solid var(--accent-primary); border-radius: 15px; padding: 20px; text-align: center; width: 150px; cursor: pointer; transition: 0.3s;}
+        .greenhouse-card:hover { background: rgba(255,255,255,0.1); }
+        .greenhouse-card.selected { background: var(--accent-glow-light); border-color: var(--accent-gold); box-shadow: 0 0 15px var(--accent-gold); }
+    </style>
+</head>
+<body>
+
+    <audio id="setup-music" src="https://cdn.pixabay.com/download/audio/2022/05/16/audio_0525281867.mp3" loop></audio>
+    <audio id="bg-music" src="https://cdn.pixabay.com/download/audio/2022/05/27/audio_1808fbf07a.mp3" loop></audio>
+
+    <div class="app-container">
+
+        <div id="greenhouse-modal" class="glass hidden">
+            <h2 style="color: var(--accent-primary); text-align: center; margin-bottom: 5px; font-size: 32px;">Greenhouse & Cross-Breeding 🧬</h2>
+            <p style="text-align: center; color: var(--text-muted); margin-bottom: 20px;">Select 2 fully grown plants to cross-breed for 100 Coins!</p>
+            <div id="greenhouse-grid"></div>
+            <div style="text-align: center; margin-top: 20px;">
+                <button class="btn-start" style="width: 200px; margin-right: 10px;" onclick="attemptCrossBreed()">Cross-Breed (100 <i class="fa-solid fa-coins"></i>)</button>
+                <button class="btn-start" style="width: 200px; background: var(--danger-red);" onclick="closeGreenhouse()">Close</button>
+            </div>
+        </div>
+        
+        <div id="setup-screen" class="glass">
+            <div class="setup-left">
+                <h1 class="title-glow">Plant <span style="color:var(--accent-primary)">Pal</span></h1>
+                <p class="subtitle">Welcome to your smart eco-simulation. Adopt a virtual companion, monitor its real-time vitals, and watch it thrive in a beautifully serene environment.</p>
+            </div>
+            
+            <div class="setup-right">
+                <h2 class="right-header">Adopt a Plant</h2>
+                
+                <input type="text" id="plant-name" class="glass-input" placeholder="Give your plant a name... (e.g. Sprout)" maxlength="15" autocomplete="off">
+                
+                <div class="plant-grid" id="plant-grid">
+                    </div>
+
+                <button class="btn-start" onclick="startGame()">Initialize Simulation</button>
+            </div>
+        </div>
+
+        <div id="game-screen" class="hidden">
+            
+            <div class="hud-top glass slide-up">
+                <div class="hud-module weather-widget" id="weather-display">
+                    <i class="fa-solid fa-cloud-sun"></i> Initializing weather...
+                </div>
+                
+                <div class="hud-module coins-widget">
+                    <i class="fa-solid fa-coins"></i> <span id="coin-count">0</span>
+                </div>
+
+                <div class="controls">
+                    <div class="volume-container">
+                        <i class="fa-solid fa-volume-low"></i>
+                        <input type="range" id="volume-slider" class="volume-slider" min="0" max="1" step="0.05" value="0.3" oninput="changeVolume(this.value)" title="Adjust Volume">
+                    </div>
+                    
+                    <button class="btn-icon" onclick="toggleDarkMode()" id="theme-toggle-btn" title="Toggle UI Theme"><i class="fa-solid fa-moon"></i></button>
+
+                    <button class="btn-icon" onclick="openGreenhouse()" title="View Greenhouse"><i class="fa-solid fa-leaf"></i></button>
+                    <button class="btn-icon" onclick="goBack()" title="Back to Menu"><i class="fa-solid fa-arrow-left"></i></button>
+                    <button class="btn-icon" onclick="saveGame(true)" title="Force Save"><i class="fa-solid fa-floppy-disk"></i></button>
+                    <button class="btn-icon" onclick="toggleMusic()" id="music-btn" title="Toggle Audio"><i class="fa-solid fa-volume-xmark"></i></button>
+                    <button class="btn-icon" onclick="resetGame()" title="Wipe Data & Restart" style="color: var(--danger-red); border-color: rgba(239, 68, 68, 0.3);"><i class="fa-solid fa-power-off"></i></button>
+                </div>
+            </div>
+
+            <div class="main-content">
+                
+                <div class="plant-arena glass slide-up" id="arena" style="animation-delay: 0.1s;">
+                    <div class="plant-name-display" id="display-name">My Plant</div>
+                    <div id="plant-emoji" class="emoji-display">🌱</div>
+                    <div id="pot-emoji" class="hidden" style="font-size: 80px; margin-top: -60px; z-index: 1;">🏺</div>
+                    <div id="stage-label" class="stage-badge">Sprout Stage</div>
+
+                    <button id="btn-greenhouse" class="btn-start hidden" onclick="moveToGreenhouse()" style="position: absolute; bottom: 15px; width: auto; padding: 10px 20px; font-size: 12px; z-index: 10; box-shadow: 0 0 15px var(--accent-gold);">Move to Greenhouse 🏆</button>
+                </div>
+
+                <div class="dashboard glass slide-up" style="animation-delay: 0.2s;">
+                    
+                    <div class="info-box">
+                        <i class="fa-solid fa-circle-info"></i>
+                        <span id="plant-fact-display">Plant data loading...</span>
+                    </div>
+
+                    <div class="dash-section">
+                        <h3>Vitals</h3>
+                        <div class="health-bar-container">
+                            <div class="health-fill" id="health-fill"></div>
+                            <div class="health-text" id="health-text">100%</div>
+                        </div>
+                        
+                        <div id="streak-text" style="font-size: 12px; margin-top: 8px; color: var(--accent-primary); font-weight: 500; text-align: center;">
+                            🔥 Care Streak: <span id="streak-val" style="color:white;">0</span> | Rank: <span id="rank-val" style="color:var(--accent-gold);">Novice</span>
+                        </div>
+                    </div>
+
+                    <div class="dash-section">
+                        <h3>Actions</h3>
+                        <div class="action-grid">
+                            <button class="btn-action btn-water" style="color: #38bdf8;" onclick="care('water')">
+                                <i class="fa-solid fa-droplet"></i> Water <span class="cost-text">Free (+1 Coin)</span>
+                            </button>
+                            <button class="btn-action btn-sun" id="sun-btn" style="color: var(--accent-gold);" onclick="care('sun')">
+                                <i class="fa-solid fa-sun"></i> Sunlight <span class="cost-text">Free (+1 Coin)</span>
+                            </button>
+                            
+                            <button class="btn-action btn-sing" id="sing-btn" onclick="toggleSinging()" style="grid-column: span 2; color: var(--accent-primary);">
+                                <i class="fa-solid fa-microphone"></i> Sing to Plant <span class="cost-text">Live Mic Detection</span>
+                            </button>
+                            
+                            <button class="btn-action btn-fert" style="color: var(--fert-purple);" onclick="care('fertilize')">
+                                <i class="fa-solid fa-flask"></i> Premium Fertilizer <span class="cost-text">Cost: 15 Coins</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="dash-section">
+                        <h3>Shop & Upgrades</h3>
+                        <div class="action-grid">
+                            <button class="btn-action" onclick="buyItem('sprinkler')" style="color: var(--accent-blue);">
+                                🚿 Auto-Sprinkler <span class="cost-text">50 Coins</span>
+                            </button>
+                            <button class="btn-action" onclick="buyItem('repellent')" style="color: var(--accent-primary);">
+                                🛡️ Bug Repellent <span class="cost-text">30 Coins</span>
+                            </button>
+                            <button class="btn-action" onclick="buyItem('pot')" style="grid-column: span 2; color: #f97316;">
+                                🏺 Fancy Pot <span class="cost-text">100 Coins (+Growth Bonus)</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="dash-section">
+                        <h3>Themes Shop</h3>
+                        <div class="action-grid">
+                            <button class="btn-action" style="color:var(--health-green);" onclick="buyTheme('zen', 200)">🎋 Zen <span class="cost-text">200 Coins</span></button>
+                            <button class="btn-action" style="color:var(--fert-purple);" onclick="buyTheme('cyber', 300)">🤖 Cyber <span class="cost-text">300 Coins</span></button>
+                            <button class="btn-action" style="color:#0ea5e9;" onclick="buyTheme('tech', 150)">💻 Techy <span class="cost-text">150 Coins</span></button>
+                            <button class="btn-action" style="color:#94a3b8;" onclick="buyTheme('default', 0)">🔄 Revert <span class="cost-text">Default Theme</span></button>
+                        </div>
+                    </div>
+
+                    <div class="dash-section">
+                        <h3>Active Missions</h3>
+                        <div class="inventory-list" id="missions-list"></div>
+                    </div>
+
+                    <div class="dash-section">
+                        <h3>System Log</h3>
+                        <div class="system-log" id="sys-log"></div>
+                    </div>
+
+                    <div class="dash-section">
+                        <h3>Achievements</h3>
+                        <div class="inventory-list" id="badge-list"></div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* --- GAME DATA & CONFIG (HYBRIDS INCLUDED) --- */
+        const plants = [
+            { id: 'Cactus', icon: '🌵', stages: ['🟤', '🪴', '🌵', '🌵🌸'], info: "Cacti store water in their stems, allowing them to survive in extremely dry environments." },
+            { id: 'Sunflower', icon: '🌻', stages: ['🟤', '🌱', '🌿', '🌻'], info: "Sunflowers exhibit heliotropism; their heads actually turn to follow the sun across the sky!" },
+            { id: 'Fern', icon: '🌿', stages: ['🟤', '🌱', '🌿', '🌿✨'], info: "Ferns are ancient! They have been growing on Earth for over 300 million years." },
+            { id: 'Bonsai', icon: '🌳', stages: ['🟤', '🌱', '🪴', '🌳'], info: "Bonsai isn't a type of tree, but rather a Japanese art form of cultivating small trees." },
+            { id: 'Orchid', icon: '🌸', stages: ['🟤', '🌱', '🌿', '🌸'], info: "Orchids are one of the largest families of flowering plants, with over 25,000 species." },
+            { id: 'Aloe Vera', icon: '🪴', stages: ['🟤', '🌱', '🪴', '🪴✨'], info: "Aloe Vera gel is widely used to treat sunburns and skin irritation due to its soothing properties." },
+            { id: 'Bamboo', icon: '🎍', stages: ['🟤', '🌱', '🎍', '🎋'], info: "Bamboo is the fastest-growing plant in the world; some species can grow up to 3 feet in a single day!" },
+            { id: 'Rose', icon: '🌹', stages: ['🟤', '🌱', '🌿', '🌹'], info: "Roses are edible and their petals can be used in teas, syrups, and salads." },
+            { id: 'Flytrap', icon: '🪴🪰', stages: ['🟤', '🌱', '🪴', '🪴🪰'], info: "The Venus Flytrap is native to only a small boggy area in North and South Carolina." },
+            { id: 'Tulip', icon: '🌷', stages: ['🟤', '🌱', '🌿', '🌷'], info: "In the 1600s, tulips were so valuable in Holland that their bulbs were worth more than gold!" },
+            { id: 'Monstera', icon: '🍃', stages: ['🟤', '🌱', '🪴', '🍃'], info: "Monsteras develop holes in their leaves to let sunlight and rain pass through to lower leaves." },
+            { id: 'Strawberry', icon: '🍓', stages: ['🟤', '🌱', '🌿', '🍓'], info: "Strawberries are the only fruit to wear their seeds on the outside (about 200 per fruit!)." },
+            { id: 'Lavender', icon: '🪻', stages: ['🟤', '🌱', '🌿', '🪻'], info: "The scent of lavender is scientifically proven to reduce stress and improve sleep quality." },
+            { id: 'Mushroom', icon: '🍄', stages: ['🟤', '🍄', '🍄', '🍄✨'], info: "Mushrooms aren't plants; they are fungi, and are more closely related to animals than plants!" },
+            { id: 'Pine Tree', icon: '🌲', stages: ['🟤', '🌱', '🌲', '🌲✨'], info: "Pine cones open and close depending on the weather to protect their seeds from moisture." },
+            
+            // HYBRIDS
+            { id: 'Desert Rose', icon: '🏜️🌹', stages: ['🟤', '🌵', '🌵🌹', '🏜️🌹'], info: "A rare hybrid thriving in harsh conditions with beautiful blooms.", isHybrid: true },
+            { id: 'Solar Snapper', icon: '🌻🦷', stages: ['🟤', '🌱', '🌻', '🌻🦷'], info: "A terrifyingly beautiful hybrid that eats bugs and loves the sun.", isHybrid: true },
+            { id: 'Spore Fern', icon: '🍄🌿', stages: ['🟤', '🌱', '🌿🍄', '🍄🌿✨'], info: "An ancient hybrid spreading glowing spores.", isHybrid: true }
+        ];
+
+        const stageNames = ["Seed", "Sprout", "Mature", "Bloom"];
+
+        let state = {
+            name: "My Plant",
+            type: null,
+            health: 100,
+            growth: 0,
+            stage: 0,
+            coins: 20,
+            badges: ["🌱 Novice Botanist"],
+            lastLogin: Date.now(),
+            
+            // Extensive state variables
+            greenhouse: [],
+            unlockedHybrids: [],
+            unlockedThemes: ['default'],
+            activeTheme: 'default',
+            hasSprinkler: false,
+            hasFancyPot: false,
+            pests: false,
+            pestImmunity: 0,
+            ticksSurvived: 0,
+            currentWeather: 'neutral',
+            
+            // NEW: Added Streak and Rank variables
+            streak: 0,
+            rank: 'Novice',
+            
+            missions: [
+                { id: 'water_5', desc: 'Water 5 times', target: 5, progress: 0, reward: 15, done: false, type: 'water' },
+                { id: 'sun_5', desc: 'Use Sunlight 5 times', target: 5, progress: 0, reward: 15, done: false, type: 'sun' },
+                { id: 'sing_5', desc: 'Sing 5 times', target: 5, progress: 0, reward: 15, done: false, type: 'sing' }
+            ]
+        };
+
+        let gameLoop;
+        let isMusicPlaying = false;
+        let hasInteracted = false;
+        
+        // Microphone Audio Variables
+        let isListening = false;
+        let audioContext;
+        let mediaStream;
+        let singListenInterval;
+        let musicWasPlayingBeforeSing = false;
+
+        /* --- INITIALIZATION --- */
+        window.onload = () => {
+            // Setup Volume
+            changeVolume(document.getElementById('volume-slider').value);
+            
+            // Trigger first weather immediately 
+            triggerSimWeather(); 
+            // NEW Feature: Random Weather event generator every 20 seconds
+            setInterval(triggerSimWeather, 20000); 
+
+            // NEW Feature: Auto Day/Night smoothly transitioning every 45 seconds
+            setInterval(autoDayNightCycle, 45000); 
+            
+            document.body.addEventListener('click', () => {
+                if(!hasInteracted && document.getElementById('setup-screen').classList.contains('hidden') === false) {
+                    hasInteracted = true;
+                    document.getElementById('setup-music').play().catch(e => console.log("Audio play blocked."));
+                }
+            });
+
+            const savedData = localStorage.getItem('plantPalProSave');
+            if (savedData) {
+                state = { ...state, ...JSON.parse(savedData) };
+                
+                log(`[SYS] Save data loaded successfully.`);
+                document.getElementById('setup-screen').classList.add('hidden');
+                document.getElementById('game-screen').classList.remove('hidden');
+                
+                applyTheme();
+
+                document.body.addEventListener('click', () => {
+                    if(!hasInteracted) {
+                        hasInteracted = true;
+                        playGameMusic();
+                    }
+                }, { once: true });
+
+                calculateOfflineProgress();
+                renderPlantSelection();
+                runSimulation();
+            } else {
+                renderPlantSelection();
+            }
+        };
+
+        function renderPlantSelection() {
+            const grid = document.getElementById('plant-grid');
+            grid.innerHTML = '';
+            plants.forEach((plant, index) => {
+                if(plant.isHybrid && (!state.unlockedHybrids || !state.unlockedHybrids.includes(plant.id))) return;
+
+                const card = document.createElement('div');
+                card.className = `plant-card ${index === 0 ? 'selected' : ''}`;
+                if(index === 0) state.type = plant.id;
+
+                card.innerHTML = `<span>${plant.icon}</span><h4>${plant.id}</h4>`;
+                card.onclick = () => {
+                    document.querySelectorAll('.plant-card').forEach(c => c.classList.remove('selected'));
+                    card.classList.add('selected');
+                    state.type = plant.id;
+                };
+                grid.appendChild(card);
+            });
+        }
+
+        /* --- DAY/NIGHT & WEATHER LOGIC --- */
+        
+        let simIsNight = false;
+        let manualDarkMode = false;
+
+        // NEW: Cycle the day/night visually every 45s unless user toggled manual dark mode
+        function autoDayNightCycle() {
+            if (manualDarkMode) return; // Respect manual toggle
+            simIsNight = !simIsNight;
+            const sunBtn = document.getElementById('sun-btn');
+
+            if(simIsNight) {
+                document.body.classList.add('night-mode');
+                log("🌙 [TIME] Night has fallen.");
+                if(sunBtn) sunBtn.innerHTML = '<i class="fa-solid fa-moon"></i> Moonlight <span class="cost-text">Free (+1 Coin)</span>';
+            } else {
+                document.body.classList.remove('night-mode');
+                log("🌅 [TIME] The sun is rising.");
+                if(sunBtn) sunBtn.innerHTML = '<i class="fa-solid fa-sun"></i> Sunlight <span class="cost-text">Free (+1 Coin)</span>';
+            }
+        }
+
+        // NEW: Manual Dark Mode Toggle
+        function toggleDarkMode() {
+            manualDarkMode = !manualDarkMode;
+            const btn = document.getElementById('theme-toggle-btn');
+            
+            if (manualDarkMode) {
+                document.body.classList.add('night-mode');
+                btn.innerHTML = '<i class="fa-solid fa-sun"></i>';
+                log("[SYS] Manual Dark Mode ON.");
+            } else {
+                document.body.classList.remove('night-mode');
+                btn.innerHTML = '<i class="fa-solid fa-moon"></i>';
+                log("[SYS] Manual Dark Mode OFF (Auto Resumed).");
+                simIsNight = false; // Reset to day
+            }
+        }
+
+        // NEW: Dynamic Simulation Weather Generator
+        function triggerSimWeather() {
+            if (document.getElementById('game-screen').classList.contains('hidden')) return;
+            
+            const events = ["neutral", "neutral", "heatwave", "rainy"];
+            state.currentWeather = events[Math.floor(Math.random() * events.length)];
+            const weatherWidget = document.getElementById('weather-display');
+            
+            if (state.currentWeather === "heatwave") {
+                log("🔥 [WEATHER] Heatwave! Health dropping fast.");
+                weatherWidget.innerHTML = '<i class="fa-solid fa-temperature-arrow-up"></i> Heatwave';
+                weatherWidget.style.color = "var(--danger-red)";
+            } else if (state.currentWeather === "rainy") {
+                log("🌧️ [WEATHER] Rain! Plant is auto-hydrating.");
+                weatherWidget.innerHTML = '<i class="fa-solid fa-cloud-rain"></i> Raining';
+                weatherWidget.style.color = "var(--accent-blue)";
+                state.health = Math.min(100, state.health + 10); // Free water
+            } else {
+                log("🌤️ [WEATHER] Sky is clear.");
+                weatherWidget.innerHTML = '<i class="fa-solid fa-cloud-sun"></i> Clear Sky';
+                weatherWidget.style.color = "var(--text-white)";
+            }
+            updateUI();
+        }
+
+        /* --- UPGRADES SHOP & THEMES --- */
+        function applyTheme() {
+            document.body.className = '';
+            if(simIsNight || manualDarkMode) document.body.classList.add('night-mode');
+            if(state.activeTheme && state.activeTheme !== 'default') {
+                document.body.classList.add(`theme-${state.activeTheme}`);
+            }
+        }
+
+        function buyTheme(themeId, cost) {
+            if (!state.unlockedThemes) state.unlockedThemes = ['default'];
+
+            if (state.unlockedThemes.includes(themeId)) {
+                state.activeTheme = themeId;
+                applyTheme(); saveGame(); return;
+            }
+            if (state.coins >= cost) {
+                state.coins -= cost;
+                state.unlockedThemes.push(themeId);
+                state.activeTheme = themeId;
+                log(`[SHOP] Unlocked new background theme!`);
+                applyTheme(); updateUI(); saveGame();
+            } else { log(`[ERR] Not enough coins for this theme.`); }
+        }
+
+        function buyItem(item) {
+            if (item === 'sprinkler' && state.coins >= 50 && !state.hasSprinkler) {
+                state.coins -= 50; state.hasSprinkler = true;
+                log("[SHOP] 🚿 Bought Auto-Sprinkler! Waters automatically occasionally.");
+            } else if (item === 'repellent' && state.coins >= 30) {
+                state.coins -= 30; state.pestImmunity += 50; state.pests = false;
+                log(`[SHOP] 🛡️ Bought Repellent! Immune to bugs for 50 ticks.`);
+            } else if (item === 'pot' && state.coins >= 100 && !state.hasFancyPot) {
+                state.coins -= 100; state.hasFancyPot = true;
+                log("[SHOP] 🏺 Bought Fancy Pot! All actions grant +Growth Bonus!");
+            } else { log("[SHOP] ❌ Cannot afford or already own."); }
+            updateUI(); saveGame();
+        }
+
+        /* --- GREENHOUSE & CROSS-BREEDING LOGIC --- */
+        let selectedForBreeding = [];
+        
+        function openGreenhouse() {
+            document.getElementById('greenhouse-modal').classList.remove('hidden');
+            renderGreenhouse();
+        }
+        function closeGreenhouse() {
+            document.getElementById('greenhouse-modal').classList.add('hidden');
+            selectedForBreeding = [];
+        }
+        function renderGreenhouse() {
+            const grid = document.getElementById('greenhouse-grid');
+            grid.innerHTML = '';
+            if(!state.greenhouse || state.greenhouse.length === 0) {
+                grid.innerHTML = '<p style="color:var(--text-muted); width:100%; text-align:center;">Your greenhouse is empty. Grow a plant to Bloom stage to move it here!</p>';
+            } else {
+                state.greenhouse.forEach((p, idx) => {
+                    const card = document.createElement('div');
+                    card.className = `greenhouse-card ${selectedForBreeding.includes(idx) ? 'selected' : ''}`;
+                    const plantData = plants.find(pd => pd.id === p.type) || plants[0];
+                    
+                    card.innerHTML = `<span style="font-size:40px;">${plantData.stages[3]}</span><h4>${p.name}</h4><div style="font-size:10px; opacity:0.7;">${p.type}</div>`;
+                    
+                    card.onclick = () => {
+                        if(selectedForBreeding.includes(idx)) {
+                            selectedForBreeding = selectedForBreeding.filter(i => i !== idx);
+                        } else {
+                            if(selectedForBreeding.length < 2) selectedForBreeding.push(idx);
+                        }
+                        renderGreenhouse();
+                    };
+                    grid.appendChild(card);
+                });
+            }
+        }
+        
+        function moveToGreenhouse() {
+            if(!state.greenhouse) state.greenhouse = [];
+            state.greenhouse.push({ type: state.type, name: state.name });
+            log(`[🏆] Moved ${state.name} to Greenhouse!`);
+            
+            state.health = 100; state.growth = 0; state.stage = 0; state.type = null; state.name = "";
+            state.pests = false;
+            saveGame();
+            
+            clearInterval(gameLoop);
+            document.getElementById('game-screen').classList.add('hidden');
+            document.getElementById('setup-screen').classList.remove('hidden');
+            renderPlantSelection();
+        }
+
+        function attemptCrossBreed() {
+            if(selectedForBreeding.length !== 2) { alert("Select exactly 2 plants from your Greenhouse!"); return; }
+            if(state.coins < 100) { alert("Not enough coins! You need 100 Coins to cross-breed."); return; }
+            
+            const p1 = state.greenhouse[selectedForBreeding[0]].type;
+            const p2 = state.greenhouse[selectedForBreeding[1]].type;
+            const combo = [p1, p2].sort().join('+');
+            
+            let hybrid = null;
+            if(combo === 'Cactus+Rose' || combo === 'Cactus+Cactus') hybrid = 'Desert Rose'; 
+            if(combo === 'Flytrap+Sunflower' || combo === 'Sunflower+Sunflower') hybrid = 'Solar Snapper';
+            if(combo === 'Fern+Mushroom' || combo === 'Fern+Fern') hybrid = 'Spore Fern';
+
+            if(hybrid) {
+                state.coins -= 100;
+                alert(`✨ SUCCESS! You bred a rare ${hybrid}! Available in the adoption menu.`);
+                if(!state.unlockedHybrids) state.unlockedHybrids = [];
+                if(!state.unlockedHybrids.includes(hybrid)) state.unlockedHybrids.push(hybrid);
+                saveGame(); closeGreenhouse(); renderPlantSelection();
+            } else {
+                alert("Those plants are not compatible for breeding. Try different combinations!");
+            }
+            selectedForBreeding = [];
+            renderGreenhouse();
+        }
+
+        /* --- GAME LOGIC --- */
+        function changeVolume(val) {
+            document.getElementById('bg-music').volume = val;
+            document.getElementById('setup-music').volume = val;
+        }
+
+        function startGame() {
+            if (!state.type) { alert("Please select a plant to adopt!"); return; }
+            
+            document.getElementById('setup-music').pause();
+            const nameInput = document.getElementById('plant-name').value.trim();
+            state.name = nameInput !== "" ? nameInput : "My " + state.type;
+            
+            state.health = 100; state.growth = 0; state.stage = 0; state.pests = false;
+            state.streak = 0; state.rank = 'Novice';
+            saveGame();
+            
+            document.getElementById('setup-screen').classList.add('hidden');
+            document.getElementById('game-screen').classList.remove('hidden');
+            document.getElementById('game-screen').classList.add('fade-in');
+
+            playGameMusic();
+            log(`[SYS] Adopted ${state.name} (${state.type}).`);
+            runSimulation();
+        }
+
+        function playGameMusic() {
+            const audio = document.getElementById('bg-music');
+            audio.play().then(() => {
+                isMusicPlaying = true;
+                document.getElementById('music-btn').innerHTML = '<i class="fa-solid fa-volume-high"></i>';
+            }).catch(() => log("[ERR] Browser blocked audio."));
+        }
+
+        function goBack() {
+            if(isListening) toggleSinging(); // Stop mic
+            saveGame(true);
+            clearInterval(gameLoop);
+            
+            document.getElementById('bg-music').pause();
+            isMusicPlaying = false;
+            document.getElementById('music-btn').innerHTML = '<i class="fa-solid fa-volume-xmark"></i>';
+            document.getElementById('setup-music').play().catch(e => console.log(e));
+
+            document.getElementById('game-screen').classList.add('hidden');
+            document.getElementById('game-screen').classList.remove('fade-in');
+            document.getElementById('setup-screen').classList.remove('hidden');
+            document.getElementById('setup-screen').classList.add('fade-in');
+        }
+
+        function calculateOfflineProgress() {
+            const now = Date.now();
+            const diffSeconds = Math.floor((now - state.lastLogin) / 1000);
+            if(diffSeconds > 60) { 
+                let decayDivisor = state.hasSprinkler ? 40 : 20; 
+                const healthLost = Math.floor(diffSeconds / decayDivisor); 
+                state.health -= healthLost;
+                if(state.health < 0) state.health = 0;
+                log(`[TIME] Away for ${Math.floor(diffSeconds/60)} mins. Plant lost ${healthLost}% health.`);
+            }
+        }
+
+        function updateMissionProgress(type) {
+            if(!state.missions) return;
+            let uiNeedsUpdate = false;
+            state.missions.forEach(m => {
+                if(m.type === type && !m.done) {
+                    m.progress++;
+                    if(m.progress >= m.target) {
+                        m.done = true;
+                        state.coins += m.reward;
+                        log(`[MISSION] Completed '${m.desc}'! (+${m.reward} Coins)`);
+                        uiNeedsUpdate = true;
+                    }
+                }
+            });
+            if(uiNeedsUpdate) updateUI();
+        }
+
+        function runSimulation() {
+            updateUI();
+            gameLoop = setInterval(() => {
+                if (state.health <= 0) { checkState(); return; }
+
+                let decay = 1;
+                // NEW Feature: Weather Multipliers inside decay
+                if (state.currentWeather === 'rainy') decay = 0.5;
+                if (state.currentWeather === 'heatwave') decay = 3; 
+
+                // Bugs Logic
+                if (state.pestImmunity > 0) {
+                    state.pestImmunity--;
+                } else if (!state.pests && state.stage > 0 && Math.random() < 0.05) {
+                    state.pests = true; 
+                    log("[ALERT] 🐛 Bugs! Health decay tripled! Care for your plant to clear them.");
+                }
+                
+                if (state.pests) decay *= 3;
+                state.health -= decay; 
+                if (state.health < 0) state.health = 0;
+
+                // Reset Streak if Plant Dies
+                if (state.health === 0 && state.streak > 0) {
+                    log("[ALERT] 🪦 Plant died! Care Streak reset.");
+                    state.streak = 0;
+                    state.rank = 'Novice';
+                }
+
+                // Auto Sprinkler
+                if (state.hasSprinkler && state.health < 80 && Math.random() > 0.8) {
+                    state.health += 5; 
+                    log("[SYS] 🚿 Auto-Sprinkler sprayed water (+5 HP).");
+                }
+
+                // Easier Coins Logic
+                if (state.health > 50 && Math.random() > 0.3) state.coins += 2; 
+
+                state.ticksSurvived++;
+                if (state.ticksSurvived === 100 && !state.badges.includes("⏳ Time Tested")) {
+                    state.badges.push("⏳ Time Tested");
+                    log("[ACHIEVEMENT] Time Tested! Survived 100 ticks.");
+                }
+
+                if (Date.now() % 5000 < 2000) saveGame(); 
+                checkState(); updateUI();
+            }, 2500); 
+        }
+
+        function care(action) {
+            // === THE REVIVE MECHANIC (Anti-Permadeath) ===
+            if (state.health <= 0) { 
+                if(confirm("Oh no, your plant died! 🪦 Would you like to use an emergency revive for 10 Coins?")) {
+                    if(state.coins >= 10) {
+                        state.coins -= 10;
+                        state.health = 50; 
+                        document.getElementById('plant-emoji').classList.remove('wilting');
+                        log(`[ACT] Miraculous revival! (-10 Coins)`);
+                        runSimulation(); 
+                        updateUI(); saveGame();
+                    } else { alert("Not enough coins to revive! Please reset using the red power button."); }
+                }
+                return; 
+            }
+            
+            const arena = document.getElementById('arena');
+            if (state.pests && (action === 'water' || action === 'sun' || action === 'fertilize' || action === 'sing')) {
+                state.pests = false; log("[CLEARED] 🧹 Pests removed!");
+            }
+
+            let growthBoost = state.hasFancyPot ? 3 : 0;
+            
+            // NEW Feature: Track Streak & Update Rank
+            state.streak++;
+            if (state.streak > 50) state.rank = "Master Botanist";
+            else if (state.streak > 20) state.rank = "Green Thumb";
+            else if (state.streak > 10) state.rank = "Apprentice";
+
+            if (action === 'water') {
+                // Weather bonus logic
+                let healAmt = (state.currentWeather === "heatwave") ? 30 : 20; 
+                state.health += healAmt; state.coins += 1;
+                log(`[ACT] Watered plant (+${healAmt} HP, +1 Coin).`);
+                createParticles(arena, '💧', 10);
+                updateMissionProgress('water');
+            } else if (action === 'sun') {
+                let healAmt = simIsNight ? 5 : 10; // Less light if using moon
+                state.health += healAmt; state.growth += (5 + growthBoost); state.coins += 1;
+                log(`[ACT] Provided light (+${healAmt} HP, +${5 + growthBoost} Growth, +1 Coin).`);
+                createParticles(arena, '☀️', 6);
+                updateMissionProgress('sun');
+            } else if (action === 'sing') {
+                // Fallback incase mic fails
+                state.health += 5; state.growth += (2 + growthBoost); state.coins += 1;
+                log(`[ACT] Sang a beautiful melody (+5 HP, +${2 + growthBoost} Growth).`);
+                createParticles(arena, '🎵', 8);
+                updateMissionProgress('sing');
+            } else if (action === 'fertilize') {
+                if (state.coins >= 15) {
+                    state.coins -= 15; state.growth += (30 + growthBoost);
+                    log(`[ACT] Fertilizer used (-15 Coins, +${30 + growthBoost} Growth).`);
+                    createParticles(arena, '✨', 15);
+                } else {
+                    log(`[ERR] Insufficient coins!`);
+                    const widget = document.querySelector('.coins-widget');
+                    if(widget) {
+                        widget.style.transform = "translateX(5px)";
+                        setTimeout(() => widget.style.transform = "translateX(0)", 100);
+                    }
+                }
+            }
+
+            if (state.health > 100) state.health = 100;
+            checkGrowth(); updateUI(); saveGame();
+        }
+
+        /* --- UNLIMITED MIC SINGING FEATURE --- */
+        async function toggleSinging() {
+            if (state.health <= 0) { care('sing'); return; } // Redirects to Revive prompt
+            
+            const btn = document.getElementById('sing-btn');
+            const bgMusic = document.getElementById('bg-music');
+
+            if (isListening) {
+                isListening = false;
+                clearInterval(singListenInterval);
+                if (mediaStream) mediaStream.getTracks().forEach(t => t.stop());
+                if (audioContext && audioContext.state !== 'closed') audioContext.close();
+
+                btn.innerHTML = "<i class='fa-solid fa-microphone'></i> Sing to Plant <span class='cost-text'>Live Mic Detection</span>";
+                btn.classList.remove('listening-animation');
+
+                if (musicWasPlayingBeforeSing) { bgMusic.play().catch(e=>e); isMusicPlaying = true; }
+                log(`[ACT] You stopped singing.`); return;
+            }
+
+            try {
+                mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                isListening = true;
+
+                if (isMusicPlaying) { musicWasPlayingBeforeSing = true; bgMusic.pause(); } 
+                else musicWasPlayingBeforeSing = false;
+                
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const analyser = audioContext.createAnalyser();
+                const microphone = audioContext.createMediaStreamSource(mediaStream);
+                microphone.connect(analyser);
+                analyser.fftSize = 256;
+                const bufferLength = analyser.frequencyBinCount;
+                const dataArray = new Uint8Array(bufferLength);
+
+                log("[MIC] Mic open! Sing to your plant! Click 'Stop' when finished 🎤...");
+                btn.innerHTML = "<i class='fa-solid fa-stop'></i> Stop Singing <span class='cost-text'>Live Mic Active</span>";
+                btn.classList.add('listening-animation');
+
+                let soundFrames = 0; let growthBoost = state.hasFancyPot ? 3 : 0;
+                
+                singListenInterval = setInterval(() => {
+                    analyser.getByteFrequencyData(dataArray);
+                    let sum = 0; for(let i = 0; i < bufferLength; i++) sum += dataArray[i];
+                    let avgVolume = sum / bufferLength;
+
+                    if (avgVolume > 20) {
+                        soundFrames++;
+                        if(Math.random() > 0.5) createParticles(document.getElementById('arena'), '🎵', 1);
+                        
+                        if (soundFrames >= 5) {
+                            state.health += 5; state.growth += (3 + growthBoost); state.coins += 1;
+                            if (state.health > 100) state.health = 100;
+                            createParticles(document.getElementById('arena'), '🎶', 8);
+                            log(`[ACT] Plant loves your song! (+5 HP, +${3+growthBoost} EXP, +1 Coin)`);
+                            
+                            if(state.pests) { state.pests = false; log("[CLEARED] 🧹 Voice scared pests away!"); }
+                            
+                            // Integrates into Streak properly
+                            state.streak++;
+                            
+                            updateMissionProgress('sing');
+                            checkGrowth(); updateUI(); saveGame(); soundFrames = 0; 
+                        }
+                    }
+                }, 200);
+            } catch (err) {
+                log("[ERR] Mic access denied. Needs localhost/HTTPS.");
+                btn.innerHTML = "<i class='fa-solid fa-microphone'></i> Sing to Plant <span class='cost-text'>Live Mic Detection</span>";
+                isListening = false;
+            }
+        }
+
+        function checkGrowth() {
+            let newStage = state.stage;
+            if (state.growth >= 100) newStage = 3;
+            else if (state.growth >= 50) newStage = 2;
+            else if (state.growth >= 20) newStage = 1;
+
+            if (newStage > state.stage) {
+                state.stage = newStage;
+                log(`[LVL] Evolution! Reached ${stageNames[state.stage]} stage.`);
+                createParticles(document.getElementById('arena'), '✨', 30);
+                if(state.stage === 3 && !state.badges.includes("🏆 Master Florist")) {
+                    state.badges.push("🏆 Master Florist");
+                    state.coins += 50; 
+                    log(`[ACHIEVEMENT] Fully Grown! Earned 50 Coins.`);
+                }
+            }
+        }
+
+        function checkState() {
+            const emojiEl = document.getElementById('plant-emoji');
+            if (state.health <= 0) {
+                emojiEl.classList.add('wilting');
+                log(`[CRITICAL] Plant has died. Click an action to revive!`);
+                clearInterval(gameLoop);
+            } else if (state.health < 40) {
+                emojiEl.classList.add('wilting');
+            } else {
+                emojiEl.classList.remove('wilting');
+            }
+        }
+
+        /* --- UI UPDATES --- */
+        function updateUI() {
+            document.getElementById('coin-count').innerText = state.coins;
+            document.getElementById('display-name').innerText = state.name; 
+            
+            const healthFill = document.getElementById('health-fill');
+            healthFill.style.width = `${state.health}%`;
+            document.getElementById('health-text').innerText = `${Math.floor(state.health)}%`;
+
+            // NEW: Update Streak and Rank UI
+            document.getElementById('streak-val').innerText = state.streak;
+            document.getElementById('rank-val').innerText = state.rank;
+
+            if(state.health > 60) healthFill.style.background = "var(--health-green)";
+            else if(state.health > 30) healthFill.style.background = "var(--accent-gold)";
+            else healthFill.style.background = "var(--danger-red)";
+
+            const plantData = plants.find(p => p.id === state.type);
+            if(plantData) {
+                let displayEmoji = plantData.stages[state.stage];
+                if(state.pests && state.health > 0) displayEmoji += " 🐛";
+                if(state.health <= 0) displayEmoji = "🪦";
+                
+                document.getElementById('plant-emoji').innerText = displayEmoji;
+                document.getElementById('stage-label').innerText = `${state.type} - ${stageNames[state.stage]}`;
+                if(plantData.info) document.getElementById('plant-fact-display').innerText = plantData.info;
+            }
+
+            const ghBtn = document.getElementById('btn-greenhouse');
+            if(ghBtn) {
+                if(state.stage === 3 && state.health > 0) ghBtn.classList.remove('hidden');
+                else ghBtn.classList.add('hidden');
+            }
+
+            const pot = document.getElementById('pot-emoji');
+            if(pot) {
+                if(state.hasFancyPot && state.health > 0) pot.classList.remove('hidden');
+                else pot.classList.add('hidden');
+            }
+
+            const badgeContainer = document.getElementById('badge-list');
+            badgeContainer.innerHTML = '';
+            state.badges.forEach(b => {
+                badgeContainer.innerHTML += `<div class="inv-item">${b}</div>`;
+            });
+
+            const missionsList = document.getElementById('missions-list');
+            if(missionsList && state.missions) {
+                missionsList.innerHTML = state.missions.map(m => 
+                    `<div class="inv-item" style="border-color: ${m.done ? 'var(--health-green)' : 'var(--accent-glow)'}; background: ${m.done ? 'rgba(16, 185, 129, 0.1)' : 'var(--accent-glow-light)'};">
+                        ${m.desc} (${m.progress}/${m.target}) ${m.done ? '✅' : ''}
+                    </div>`
+                ).join('');
+            }
+        }
+
+        function saveGame(manual = false) {
+            state.lastLogin = Date.now();
+            localStorage.setItem('plantPalProSave', JSON.stringify(state));
+            if(manual) log(`[SYS] Manual save successful.`);
+        }
+
+        function resetGame() {
+            if(confirm("Are you sure you want to wipe all data and start over?")) {
+                localStorage.removeItem('plantPalProSave');
+                location.reload();
+            }
+        }
+
+        /* --- VISUALS & AUDIO --- */
+        function log(msg) {
+            const consoleDiv = document.getElementById('sys-log');
+            const entry = document.createElement('div');
+            entry.className = 'log-entry';
+            const time = new Date().toLocaleTimeString('en-US', { hour12: false, hour: "numeric", minute: "numeric", second: "numeric" });
+            entry.innerHTML = `<span class="log-time">[${time}]</span> ${msg}`;
+            consoleDiv.prepend(entry);
+        }
+
+        function createParticles(parent, symbol, count) {
+            for(let i=0; i<count; i++) {
+                const p = document.createElement('div');
+                p.innerText = symbol;
+                if(symbol === '✨') p.className = 'sparkle';
+                else p.className = 'particle';
+                
+                p.style.left = (Math.random() * 60 + 20) + '%';
+                p.style.top = (Math.random() * 30 + 10) + '%';
+                p.style.fontSize = (Math.random() * 15 + 15) + 'px';
+                
+                parent.appendChild(p);
+                setTimeout(() => p.remove(), 1000);
+            }
+        }
+
+        function toggleMusic() {
+            const audio = document.getElementById('bg-music');
+            const btn = document.getElementById('music-btn');
+            if (isMusicPlaying) {
+                audio.pause();
+                btn.innerHTML = '<i class="fa-solid fa-volume-xmark"></i>';
+                isMusicPlaying = false;
+            } else {
+                audio.play();
+                btn.innerHTML = '<i class="fa-solid fa-volume-high"></i>';
+                isMusicPlaying = true;
+            }
+        }
+    </script>
+</body>
+</html>
